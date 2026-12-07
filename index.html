@@ -4,29 +4,26 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <!-- Primary SEO -->
-    <title>Jevon Zeev</title>
-    <meta name="description" content="Full-stack creative tech developer — Python/Django backends, Linux systems, and interactive web & game experiences built with Three.js, C# and Blender.">
+    <title>Jevon Jila Zeev | Ethical Hacking &amp; Penetration Testing</title>
+    <meta name="description" content="Jevon Jila Zeev portfolio focused on ethical hacking, penetration testing, Linux systems, Python, and Rust.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://jevonzeev.github.io/jevonzeev/">
 
-    <!-- Open Graph -->
-    <meta property="og:title" content="Jevon Zeev">
-    <meta property="og:description" content="Full-stack creative tech developer — Python/Django backends, Linux systems, and interactive web & game experiences.">
+    <meta property="og:title" content="Jevon Jila Zeev | Security &amp; Systems Portfolio">
+    <meta property="og:description" content="Transitioning toward ethical hacking, penetration testing, and embedded vulnerability research.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://jevonzeev.github.io/jevonzeev/">
-    <meta property="og:image" content="https://jevonzeev.github.io/jevonzeev/assets/og-image.jpg">
+    <meta property="og:image" content="https://jevonzeev.github.io/jevonzeev/assets/jevon-tech.jpg">
 
-    <!-- Favicon -->
     <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
 
-    <!-- Structured data -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
       "@type": "Person",
-      "name": "Jevon Zeev",
-      "jobTitle": "Full-Stack Creative Tech Developer",
+      "name": "Jevon Jila Zeev",
+      "alternateName": "ג׳בון ג׳ילה זאב",
+      "jobTitle": "Ethical Hacking & Penetration Testing Track",
       "url": "https://jevonzeev.github.io/jevonzeev/",
       "sameAs": ["https://github.com/jevonzeev"]
     }
@@ -34,138 +31,231 @@
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Courier+Prime:ital,wght@0,400;0,700;1,400;1,700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;700&family=Playpen+Sans+Hebrew:wght@600;700;800&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body id="top">
 
-    <!-- HEADER -->
-    <header class="hero">
-        <div class="hero-prompt">jevon@kali:~$ whoami</div>
-        <span class="badge">Full Stack Developer</span>
-        <h1 class="hero-title">Jevon Zeev</h1>
-        <p class="tagline">
-            Welcome to my GitHub. I specialise in <span class="highlight">Python Development</span> and <span class="highlight">Debian Linux Environments</span>, building custom backend systems, automation tools, and modular web applications. Beyond engineering, I'm a creative developer working with Blender motion graphics and animation.
-        </p>
-    </header>
+    <!-- Scroll depth line -->
+    <div class="scroll-progress" id="scroll-progress" aria-hidden="true"></div>
 
-    <!-- PET WIDGET -->
-    <section class="pet-widget-section" aria-label="GitHub Tamagotchi Pet Widget">
-        <h2 class="section-title" style="margin-bottom: 0;">// GitHub Pet</h2>
-        <p class="pet-subtitle">
-            Meet <strong>Werewolf John</strong> my personal Tamagotchi. He reacts to my live GitHub activity.<br>
-            More commits = wilder werewolf! Keep him fed and happy. 🐾
-        </p>
+    <!-- Top navigation -->
+    <nav class="top-nav" aria-label="Primary Navigation">
+        <a href="#top" class="nav-brand">
+            <span class="nav-tag">OPS</span>
+            <span>root@kali</span>
+        </a>
+        <div class="nav-links">
+            <a href="#about" class="nav-link" data-section="about">About Me</a>
+            <a href="#projects" class="nav-link" data-section="projects">Projects</a>
+            <a href="#pet-lab" class="nav-link" data-section="pet-lab">Daemon</a>
+            <a href="https://github.com/jevonzeev" target="_blank" rel="noopener noreferrer" class="nav-gh-btn">GitHub ↗</a>
+        </div>
+    </nav>
 
-        <!-- Main display + food tray row -->
-        <div class="pet-main-row">
-
-            <!-- Sprite display -->
-            <div id="pet-display" class="state-sleeping">
-                <img id="pet-sprite" src="assets/sleeping.jpg" alt="GitHub pet – currently sleeping" role="img">
-                <div id="pet-status-label" class="pet-status sleeping" aria-live="polite">💤 Sleeping…</div>
+    <!-- Primary hero: South African military green top -->
+    <header class="hero reveal-block" id="hero-card">
+        <div class="hero-grid">
+            <div class="hero-avatar-col">
+                <div class="avatar-frame" id="avatar-frame">
+                    <img
+                        src="assets/jevon-tech.jpg"
+                        onerror="this.onerror=null; this.src='assets/jevon tech.jpg';"
+                        alt="Jevon Jila Zeev portrait"
+                        class="hero-avatar"
+                    >
+                </div>
             </div>
 
-            <!-- Food tray -->
-            <div class="food-tray" id="food-tray" aria-label="Food items" style="display:none;">
-                <p class="food-tray-title">🍽️ Feed John</p>
-                <div class="food-items">
-                    <div class="food-item" id="food-burger" title="Burger – makes John drowsy." onclick="actionFeedBurger()">
-                        <img src="assets/burger.jpg" alt="Burger">
-                        <span>🍔 Burger</span>
-                        <small>Sleepiness ↑</small>
+            <div class="hero-info-col">
+                <div class="hero-prompt">root@kali:~$ whoami<span class="hero-cursor" aria-hidden="true">▌</span></div>
+
+                <div class="status-line">status : making aliya</div>
+
+                <h1 class="hero-title">
+                    <span class="name-accent">Jevon Jila Zeev</span>
+                    <span class="hebrew-name name-accent" lang="he" dir="rtl">ג׳בון ג׳ילה זאב</span>
+                </h1>
+
+                <p class="tagline">
+                    Ethical hacking and penetration testing track across Linux, Python, Rust, C, and C++.
+                </p>
+
+                <div class="stack-pills" aria-label="Core Stack">
+                    <span class="pill">Ethical Hacking</span>
+                    <span class="pill">Penetration Testing</span>
+                    <span class="pill">Linux</span>
+                    <span class="pill">Python</span>
+                    <span class="pill">Rust</span>
+                    <span class="pill">C / C++</span>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- About Me section: neutral tactical bridge -->
+    <section id="about" class="about-section reveal-block" aria-label="About Me">
+        <div class="terminal-window">
+            <div class="terminal-bar">
+                <span>UNIT 01 // ABOUT ME</span>
+            </div>
+            <div class="about-content">
+                <p>
+                    Previously I worked as a full stack software developer building, maintaining, and configuring apps, web apps, and static websites in C#, Python Django, and React. Along with backend APIs, I also handled visual design, frontend layout, and Photoshop work.
+                </p>
+                <p>
+                    I am now transitioning toward ethical hacking and penetration testing, building low level skills in Rust, C, and C++ while keeping Python in my stack. My long term career targets are IoT security, automotive cyber, and embedded vulnerability research, plus future academic study in embedded systems.
+                </p>
+
+                <div class="about-specs">
+                    <div class="spec-item">
+                        <span class="spec-key">Languages</span>
+                        <span class="spec-val">Python, Bash, Rust (in progress), C and C++ (basics), SQL</span>
                     </div>
-                    <div class="food-item" id="food-coffee" title="Coffee – boosts energy." onclick="actionFeedCoffee()">
-                        <img src="assets/coffee.jpg" alt="Coffee">
-                        <span>☕ Coffee</span>
-                        <small>Energy ↑↑</small>
+                    <div class="spec-item">
+                        <span class="spec-key">Systems</span>
+                        <span class="spec-val">Linux administration, systemd, Docker, Kubernetes, Git</span>
                     </div>
-                    <div class="food-item" id="food-steak" title="Raw Steak – calms the werewolf" onclick="actionFeedSteak()" style="display:none;">
-                        <img src="assets/steak.jpg" alt="Raw Steak">
-                        <span>🥩 Raw Steak</span>
-                        <small>Calms wolf</small>
-                    </div>
-                    <div class="food-item" id="food-moon" title="Moonlit Melody – pacifies werewolf" onclick="actionMoonlitMelody()" style="display:none;">
-                        <img src="assets/moon.jpg" alt="Moonlit Melody">
-                        <span>🌙 Moon Song</span>
-                        <small>Sleep spell</small>
+                    <div class="spec-item">
+                        <span class="spec-key">Target Domains</span>
+                        <span class="spec-val">Ethical hacking, penetration testing, IoT security, automotive cyber, embedded vulnerability research</span>
                     </div>
                 </div>
             </div>
         </div>
-
-        <!-- Stats board -->
-        <div class="pet-stats-board">
-            <div class="stat-row">
-                <span>Current Form:</span>
-                <strong id="form-val" style="color: var(--accent-color);">SLEEPING</strong>
-            </div>
-
-            <div class="stat-row">
-                <span>😴 Sleepiness:</span>
-                <span id="sleepy-val">60%</span>
-            </div>
-            <div class="bar-bg">
-                <div id="sleepy-bar" class="bar-fill" style="width:60%;"></div>
-            </div>
-
-            <div class="stat-row">
-                <span>⚡ Energy:</span>
-                <span id="energy-val">0%</span>
-            </div>
-            <div class="bar-bg">
-                <div id="energy-bar" class="bar-fill"></div>
-            </div>
-
-            <div class="stat-row">
-                <span>💜 Happiness:</span>
-                <span id="happy-val">50%</span>
-            </div>
-            <div class="bar-bg">
-                <div id="happy-bar" class="bar-fill" style="width:50%;"></div>
-            </div>
-
-            <div class="stat-row">
-                <span>Commits this week:</span>
-                <span id="commits-val">…</span>
-            </div>
-        </div>
-
-        <!-- Interaction buttons -->
-        <div class="pet-controls" id="pet-controls" role="group" aria-label="Pet interactions">
-            <button class="pet-btn poke-btn" onclick="actionPoke()">👉 Poke</button>
-            <button class="pet-btn story-btn" onclick="openStory()">📖 Read Lore</button>
-        </div>
-
-        <p class="pet-hint" id="pet-hint">John is resting soundly. Click 'Poke' or feed him to wake him up!</p>
     </section>
 
-    <!-- STORY DIALOG -->
-    <dialog id="story-dialog">
-        <div class="story-dialog-inner">
-            <h3>// Werewolf John: Lore</h3>
-            <p id="story-text">John was once an ordinary debugger... until an accidental merge during a full moon fused his commit history with an ancient lupine daemon.</p>
-            <button class="pet-btn melody-btn" id="story-close-btn">Close Grimoire</button>
+    <!-- Projects grid: neutral tactical bridge -->
+    <main id="projects" class="reveal-block">
+        <div class="section-header-row">
+            <h2 class="section-title">UNIT 02 // PROJECTS</h2>
+            <div class="search-box">
+                <input
+                    type="search"
+                    id="repo-search"
+                    placeholder="Filter projects..."
+                    aria-label="Filter projects"
+                >
+            </div>
         </div>
-    </dialog>
 
-    <!-- PROJECTS SECTION -->
-    <main>
-        <!-- Fixed ID here so dynamic tabs inject properly -->
         <div class="category-tabs" id="category-tabs" role="tablist">
             <button class="category-tab active" role="tab">All Projects</button>
         </div>
 
         <div class="projects-grid" id="projects-grid">
-            <div class="loading-text">Loading projects from GitHub...</div>
+            <div class="loading-text">Loading repositories...</div>
         </div>
     </main>
 
-    <!-- FOOTER -->
+    <!-- Interactive GitHub commit pet: vivid purple military cyber ops -->
+    <section id="pet-lab" class="pet-widget-section reveal-block" aria-label="Werewolf John Daemon">
+        <div class="terminal-bar">
+            <span>UNIT 03 // DAEMON: WEREWOLF JOHN</span>
+        </div>
+
+        <div class="pet-layout">
+            <div class="pet-visual-col">
+                <div id="pet-display" class="state-sleeping">
+                    <img id="pet-sprite" src="assets/sleeping.jpg" alt="Werewolf John currently sleeping">
+                    <div id="pet-status-label" class="pet-status sleeping" aria-live="polite">Sleeping</div>
+                </div>
+
+                <div class="food-tray" id="food-tray" aria-label="Feed John" style="display:none;">
+                    <p class="food-tray-title">Feed John</p>
+                    <div class="food-items">
+                        <div class="food-item" id="food-burger" onclick="actionFeedBurger()">
+                            <img src="assets/burger.jpg" alt="Burger">
+                            <span>Burger</span>
+                            <small>Sleep up</small>
+                        </div>
+                        <div class="food-item" id="food-coffee" onclick="actionFeedCoffee()">
+                            <img src="assets/coffee.jpg" alt="Coffee">
+                            <span>Coffee</span>
+                            <small>Energy up</small>
+                        </div>
+                        <div class="food-item" id="food-steak" onclick="actionFeedSteak()" style="display:none;">
+                            <img src="assets/steak.jpg" alt="Steak">
+                            <span>Steak</span>
+                            <small>Calm wolf</small>
+                        </div>
+                        <div class="food-item" id="food-moon" onclick="actionMoonlitMelody()" style="display:none;">
+                            <img src="assets/moon.jpg" alt="Moon">
+                            <span>Melody</span>
+                            <small>Sleep spell</small>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pet-telemetry-col">
+                <p class="pet-subtitle">
+                    Werewolf John tracks recent GitHub commits through a Cloudflare Worker and reacts to your interactions.
+                </p>
+
+                <div class="pet-stats-board">
+                    <div class="stat-row">
+                        <span>Current State</span>
+                        <strong id="form-val" class="state-label">SLEEPING</strong>
+                    </div>
+
+                    <div class="stat-row">
+                        <span>Sleepiness</span>
+                        <span id="sleepy-val">60%</span>
+                    </div>
+                    <div class="bar-bg">
+                        <div id="sleepy-bar" class="bar-fill" style="width:60%;"></div>
+                    </div>
+
+                    <div class="stat-row">
+                        <span>Energy</span>
+                        <span id="energy-val">0%</span>
+                    </div>
+                    <div class="bar-bg">
+                        <div id="energy-bar" class="bar-fill"></div>
+                    </div>
+
+                    <div class="stat-row">
+                        <span>Happiness</span>
+                        <span id="happy-val">50%</span>
+                    </div>
+                    <div class="bar-bg">
+                        <div id="happy-bar" class="bar-fill" style="width:50%;"></div>
+                    </div>
+
+                    <div class="stat-row">
+                        <span>Commits This Week</span>
+                        <strong id="commits-val">0</strong>
+                    </div>
+                </div>
+
+                <div class="pet-controls" id="pet-controls" role="group" aria-label="Daemon Controls">
+                    <button class="pet-btn poke-btn" onclick="actionPoke()">Poke</button>
+                    <button class="pet-btn story-btn" onclick="openStory()">Read Log</button>
+                </div>
+
+                <p class="pet-hint" id="pet-hint">John is asleep. Click Poke to wake him.</p>
+            </div>
+        </div>
+    </section>
+
+    <dialog id="story-dialog">
+        <div class="story-dialog-inner">
+            <h3>Werewolf John Log</h3>
+            <p id="story-text"></p>
+            <button class="pet-btn melody-btn" id="story-close-btn">Close</button>
+        </div>
+    </dialog>
+
+    <a href="#top" id="back-to-top" class="back-to-top" aria-label="Return to top" title="Return to top">
+        ↑
+    </a>
+
     <footer>
-        <p>&copy; 2026 Jevon Zeev. Built with raw HTML/CSS & GitHub API.</p>
+        <p><span class="name-accent">Jevon Jila Zeev</span> (<span class="hebrew-inline name-accent" lang="he" dir="rtl">ג׳בון ג׳ילה זאב</span>)</p>
         <div class="social-links">
-            <a href="https://github.com/jevonzeev" target="_blank" rel="noopener">GitHub</a>
+            <a href="https://github.com/jevonzeev" target="_blank" rel="noopener noreferrer">GitHub</a>
+            <a href="mailto:jevonzeev@proton.me">jevonzeev@proton.me</a>
         </div>
     </footer>
 

@@ -1,68 +1,87 @@
 const GITHUB_USERNAME = 'jevonzeev';
 const PROXY_URL = 'https://wolfofjah.gilazeev444.workers.dev';
 
+const PRIORITY_REPOS = [
+  'floccusbackupguard',
+  'lafvin4drobotarm',
+  'voteideaboard',
+  'jevonzeev',
+];
+
+const HIDDEN_REPOS = [
+  'first-contributions',
+];
+
 const SPRITE_MAP = {
   SLEEPING: 'assets/sleeping.jpg',
-  HUMAN:    'assets/human.jpg',
+  HUMAN: 'assets/human.jpg',
   WEREWOLF: 'assets/werewolf.jpg',
 };
 
 const STATUS_MAP = {
-  SLEEPING: { emoji: '💤', label: 'Sleeping…',      css: 'sleeping' },
-  HUMAN:    { emoji: '🌟', label: 'Awake & Coding',  css: 'human'    },
-  WEREWOLF: { emoji: '🐺', label: 'WILD WEREWOLF!',  css: 'werewolf' },
+  SLEEPING: { label: 'Sleeping', css: 'sleeping' },
+  HUMAN: { label: 'Awake', css: 'human' },
+  WEREWOLF: { label: 'Werewolf Mode', css: 'werewolf' },
 };
 
 const STORIES = [
-  "Once upon a time, Werewolf John wrote so much code that his keyboard melted. He took a nap to recover.",
-  "John dreamed of a world where every bug was a feature. He coded until dawn, then slept like a dog.",
-  "Legend says John once committed 99 times in a single day. The servers still whisper about it.",
-  "In the moonlit valley, John refactored a thousand lines of spaghetti code before breakfast.",
-  "A young developer asked John for advice. He replied: 'Commit often. Sleep well. Eat burgers.'",
+  'John audited Linux services until midnight and passed out at the keyboard.',
+  'A clean commit history beats a clever hack every single time.',
+  'One hundred commits in a week and Werewolf John still refused to touch production on Friday.',
+  'Lock down permissions first and debug second.',
 ];
 
-var pet = {
-  form:       'SLEEPING',
+let allLoadedRepos = [];
+let activeCategory = 'ALL';
+
+let pet = {
+  form: 'SLEEPING',
   sleepiness: 60,
-  energy:     10,
-  happiness:  50,
-  commits:    0,
-  lastTick:   Date.now(),
+  energy: 10,
+  happiness: 50,
+  commits: 0,
+  lastTick: Date.now(),
 };
 
 function saveState() {
-  try { localStorage.setItem('wj_pet', JSON.stringify(pet)); } catch(e) {}
+  try {
+    localStorage.setItem('wj_pet', JSON.stringify(pet));
+  } catch (err) {
+    // Ignore storage quota or private mode errors
+  }
 }
 
 function loadState() {
   try {
-    var raw = localStorage.getItem('wj_pet');
-    if (raw) {
-      var saved = JSON.parse(raw);
-      var elapsed = (Date.now() - (saved.lastTick || Date.now())) / 1000 / 60;
-      
-      saved.sleepiness = Math.min(100, (saved.sleepiness != null ? saved.sleepiness : 60) + elapsed * 0.4);
-      saved.happiness = Math.max(0, (saved.happiness != null ? saved.happiness : 50) - elapsed * 0.3);
-      saved.lastTick = Date.now();
-      pet = Object.assign(pet, saved);
-    }
-  } catch(e) {}
+    const raw = localStorage.getItem('wj_pet');
+    if (!raw) return;
+
+    const saved = JSON.parse(raw);
+    const elapsedMinutes = (Date.now() - (saved.lastTick || Date.now())) / 60000;
+
+    saved.sleepiness = Math.min(100, (saved.sleepiness ?? 60) + elapsedMinutes * 0.4);
+    saved.happiness = Math.max(0, (saved.happiness ?? 50) - elapsedMinutes * 0.3);
+    saved.lastTick = Date.now();
+    pet = Object.assign(pet, saved);
+  } catch (err) {
+    // Fallback to default state if stored JSON is invalid
+  }
 }
 
 function tick() {
-  var now = Date.now();
-  var elapsed = (now - pet.lastTick) / 1000 / 60;
+  const now = Date.now();
+  const elapsedMinutes = (now - pet.lastTick) / 60000;
   pet.lastTick = now;
 
-  pet.happiness = Math.max(0, pet.happiness - elapsed * 1.0);
+  pet.happiness = Math.max(0, pet.happiness - elapsedMinutes * 1.0);
 
   if (pet.form === 'HUMAN') {
-    pet.sleepiness = Math.min(100, pet.sleepiness + elapsed * 0.8);
-    pet.energy = Math.max(0, pet.energy - elapsed * 0.3);
+    pet.sleepiness = Math.min(100, pet.sleepiness + elapsedMinutes * 0.8);
+    pet.energy = Math.max(0, pet.energy - elapsedMinutes * 0.3);
 
     if (pet.sleepiness >= 100) {
       pet.form = 'SLEEPING';
-      setHint('😴 John is exhausted and fell asleep! Poke him to wake up.');
+      setHint('John ran out of steam and fell asleep.');
     }
   }
 
@@ -71,114 +90,120 @@ function tick() {
 }
 
 function actionPoke() {
-  showReaction('👋');
-  pet.form       = 'HUMAN';
+  showReaction('!');
+  pet.form = 'HUMAN';
   pet.sleepiness = Math.max(0, pet.sleepiness - 20);
-  pet.happiness  = Math.min(100, pet.happiness + 5);
-  setHint('You poked John awake! He yawns and stretches. 👋');
-  saveState(); updatePetUI();
+  pet.happiness = Math.min(100, pet.happiness + 5);
+  setHint('John is awake and ready.');
+  saveState();
+  updatePetUI();
 }
 
 function actionPet() {
-  showReaction('❤️');
+  showReaction('+');
   pet.happiness = Math.min(100, pet.happiness + 12);
-  setHint(pet.form === 'WEREWOLF' ? 'The werewolf growls softly… 🐺❤️' : 'John smiles warmly. Happiness +12! 💜');
-  saveState(); updatePetUI();
+  setHint(pet.form === 'WEREWOLF' ? 'The werewolf settles down a bit.' : 'Happiness increased.');
+  saveState();
+  updatePetUI();
 }
 
 function actionFeedBurger() {
-  showReaction('🍔');
-  animateFoodBounce();
+  showReaction('+');
   pet.sleepiness = Math.min(100, pet.sleepiness + 30);
-  pet.happiness  = Math.min(100, pet.happiness + 8);
+  pet.happiness = Math.min(100, pet.happiness + 8);
   if (pet.sleepiness >= 100) {
     pet.form = 'SLEEPING';
-    setHint('🍔 That burger was too good… John fell into a food coma! 😴');
+    setHint('Too much burger. John fell asleep.');
   } else {
-    setHint('Nom nom! 🍔 John devours the burger. Sleepiness increases.');
+    setHint('Burger fed. Sleepiness increased.');
   }
-  saveState(); updatePetUI();
+  saveState();
+  updatePetUI();
 }
 
 function actionFeedCoffee() {
-  showReaction('☕');
-  pet.energy     = Math.min(100, pet.energy + 35);
-  pet.sleepiness = Math.max(0,   pet.sleepiness - 10);
-  pet.happiness  = Math.min(100, pet.happiness + 5);
-  
+  showReaction('+');
+  pet.energy = Math.min(100, pet.energy + 35);
+  pet.sleepiness = Math.max(0, pet.sleepiness - 10);
+  pet.happiness = Math.min(100, pet.happiness + 5);
+
   if (pet.energy >= 80) {
     pet.form = 'WEREWOLF';
-    setHint('⚡ COFFEE OVERLOAD! John transforms into a WEREWOLF! 🐺');
+    setHint('Energy overload. Werewolf mode active.');
   } else {
-    setHint('☕ John sips the coffee. Energy +35%! He\'s buzzing.');
+    setHint('Coffee fed. Energy boosted.');
   }
-  saveState(); updatePetUI();
+  saveState();
+  updatePetUI();
 }
 
 function actionFeedSteak() {
-  showReaction('🥩');
-  pet.form       = 'HUMAN';
-  pet.energy     = Math.max(0,   pet.energy - 40);
-  pet.sleepiness = Math.max(0,   pet.sleepiness - 20);
-  pet.happiness  = Math.min(100, pet.happiness + 15);
-  setHint('🥩 RAWR! The raw steak satisfies the beast… Werewolf John calms down!');
-  saveState(); updatePetUI();
+  showReaction('+');
+  pet.form = 'HUMAN';
+  pet.energy = Math.max(0, pet.energy - 40);
+  pet.sleepiness = Math.max(0, pet.sleepiness - 20);
+  pet.happiness = Math.min(100, pet.happiness + 15);
+  setHint('Steak fed. John returns to human form.');
+  saveState();
+  updatePetUI();
 }
 
 function actionMoonlitMelody() {
-  showReaction('🎵');
+  showReaction('~');
   flashMoonOverlay();
-  setTimeout(function() {
-    pet.form      = 'SLEEPING';
-    pet.energy    = Math.max(0, pet.energy - 50);
+  setTimeout(() => {
+    pet.form = 'SLEEPING';
+    pet.energy = Math.max(0, pet.energy - 50);
     pet.happiness = Math.min(100, pet.happiness + 20);
-    setHint('🌙 The Moonlit Melody fills the air… the werewolf drifts to sleep.');
-    saveState(); updatePetUI();
+    setHint('Moonlit melody played. John is sleeping.');
+    saveState();
+    updatePetUI();
   }, 1200);
 }
 
 function openStory() {
-  var story = STORIES[Math.floor(Math.random() * STORIES.length)];
-  openStoryDialog(story, function() {
-    pet.form       = 'SLEEPING';
+  const story = STORIES[Math.floor(Math.random() * STORIES.length)];
+  openStoryDialog(story, () => {
+    pet.form = 'SLEEPING';
     pet.sleepiness = 100;
-    pet.happiness  = Math.min(100, pet.happiness + 10);
-    setHint('📖 Story time over. John yawns and drifts to sleep.');
-    saveState(); updatePetUI();
+    pet.happiness = Math.min(100, pet.happiness + 10);
+    setHint('Log closed. John went back to sleep.');
+    saveState();
+    updatePetUI();
   });
 }
 
 function updatePetUI() {
-  var display    = document.getElementById('pet-display');
-  var sprite     = document.getElementById('pet-sprite');
-  var statusLbl  = document.getElementById('pet-status-label');
-  var formVal    = document.getElementById('form-val');
-  var energyVal  = document.getElementById('energy-val');
-  var energyBar  = document.getElementById('energy-bar');
-  var commitsVal = document.getElementById('commits-val');
-  var sleepyVal  = document.getElementById('sleepy-val');
-  var sleepyBar  = document.getElementById('sleepy-bar');
-  var happyVal   = document.getElementById('happy-val');
-  var happyBar   = document.getElementById('happy-bar');
-  var controls   = document.getElementById('pet-controls');
+  const display = document.getElementById('pet-display');
+  const sprite = document.getElementById('pet-sprite');
+  const statusLbl = document.getElementById('pet-status-label');
+  const formVal = document.getElementById('form-val');
+  const energyVal = document.getElementById('energy-val');
+  const energyBar = document.getElementById('energy-bar');
+  const commitsVal = document.getElementById('commits-val');
+  const sleepyVal = document.getElementById('sleepy-val');
+  const sleepyBar = document.getElementById('sleepy-bar');
+  const happyVal = document.getElementById('happy-val');
+  const happyBar = document.getElementById('happy-bar');
+  const controls = document.getElementById('pet-controls');
 
   sprite.src = SPRITE_MAP[pet.form];
-  sprite.alt = 'GitHub pet – currently ' + pet.form.toLowerCase();
+  sprite.alt = 'Werewolf John state: ' + pet.form.toLowerCase();
   display.className = 'state-' + pet.form.toLowerCase();
 
-  var s = STATUS_MAP[pet.form];
-  statusLbl.textContent = s.emoji + ' ' + s.label;
-  statusLbl.className   = 'pet-status ' + s.css;
+  const status = STATUS_MAP[pet.form];
+  statusLbl.textContent = status.label;
+  statusLbl.className = 'pet-status ' + status.css;
 
-  formVal.textContent    = pet.form;
-  energyVal.textContent  = Math.round(pet.energy) + '%';
+  formVal.textContent = pet.form;
+  energyVal.textContent = Math.round(pet.energy) + '%';
   commitsVal.textContent = pet.commits;
-  sleepyVal.textContent  = Math.round(pet.sleepiness) + '%';
-  happyVal.textContent   = Math.round(pet.happiness) + '%';
+  sleepyVal.textContent = Math.round(pet.sleepiness) + '%';
+  happyVal.textContent = Math.round(pet.happiness) + '%';
 
   setBar(energyBar, pet.energy);
   setBar(sleepyBar, pet.sleepiness);
-  setBar(happyBar,  pet.happiness);
+  setBar(happyBar, pet.happiness);
 
   updateFoodTray();
 
@@ -189,17 +214,21 @@ function updatePetUI() {
 function setBar(barEl, value) {
   barEl.style.width = value + '%';
   barEl.classList.remove('level-low', 'level-mid', 'level-high');
-  if (value >= 66) barEl.classList.add('level-high');
-  else if (value >= 33) barEl.classList.add('level-mid');
-  else barEl.classList.add('level-low');
+  if (value >= 66) {
+    barEl.classList.add('level-high');
+  } else if (value >= 33) {
+    barEl.classList.add('level-mid');
+  } else {
+    barEl.classList.add('level-low');
+  }
 }
 
 function updateFoodTray() {
-  var tray       = document.getElementById('food-tray');
-  var itemBurger = document.getElementById('food-burger');
-  var itemCoffee = document.getElementById('food-coffee');
-  var itemSteak  = document.getElementById('food-steak');
-  var itemMoon   = document.getElementById('food-moon');
+  const tray = document.getElementById('food-tray');
+  const itemBurger = document.getElementById('food-burger');
+  const itemCoffee = document.getElementById('food-coffee');
+  const itemSteak = document.getElementById('food-steak');
+  const itemMoon = document.getElementById('food-moon');
 
   if (pet.form === 'SLEEPING') {
     tray.style.display = 'none';
@@ -207,77 +236,66 @@ function updateFoodTray() {
     tray.style.display = '';
     itemBurger.style.display = '';
     itemCoffee.style.display = '';
-    itemSteak.style.display  = 'none';
-    itemMoon.style.display   = 'none';
+    itemSteak.style.display = 'none';
+    itemMoon.style.display = 'none';
   } else {
     tray.style.display = '';
     itemBurger.style.display = 'none';
     itemCoffee.style.display = 'none';
-    itemSteak.style.display  = '';
-    itemMoon.style.display   = '';
+    itemSteak.style.display = '';
+    itemMoon.style.display = '';
   }
 }
 
 function buildButtons(controls) {
   if (pet.form === 'SLEEPING') {
-    controls.appendChild(makeBtn('👆 Poke to Wake', 'poke-btn', actionPoke));
+    controls.appendChild(makeBtn('Poke', 'poke-btn', actionPoke));
   } else if (pet.form === 'HUMAN') {
-    controls.appendChild(makeBtn('📖 Read Story', 'story-btn', openStory));
-    controls.appendChild(makeBtn('🐾 Pet',        'poke-btn',  actionPet));
+    controls.appendChild(makeBtn('Read Log', 'story-btn', openStory));
+    controls.appendChild(makeBtn('Pet', 'poke-btn', actionPet));
   } else {
-    controls.appendChild(makeBtn('🐾 Pet Wolf', 'poke-btn', actionPet));
+    controls.appendChild(makeBtn('Calm Wolf', 'poke-btn', actionPet));
   }
 }
 
-function makeBtn(text, cls, fn) {
-  var btn = document.createElement('button');
-  btn.className   = 'pet-btn ' + cls;
-  btn.textContent = text;
-  btn.addEventListener('click', fn);
+function makeBtn(label, className, handler) {
+  const btn = document.createElement('button');
+  btn.className = 'pet-btn ' + className;
+  btn.textContent = label;
+  btn.addEventListener('click', handler);
   return btn;
 }
 
 function setHint(text) {
-  var el = document.getElementById('pet-hint');
-  if(!el) return;
-  el.style.opacity = '0';
-  setTimeout(function() {
-    el.textContent  = text;
-    el.style.opacity = '1';
-  }, 150);
+  const el = document.getElementById('pet-hint');
+  if (el) el.textContent = text;
 }
 
-function showReaction(emoji) {
-  var display = document.getElementById('pet-display');
-  var el = document.createElement('div');
-  el.className   = 'reaction-overlay';
-  el.textContent = emoji;
+function showReaction(symbol) {
+  const display = document.getElementById('pet-display');
+  const el = document.createElement('div');
+  el.className = 'reaction-overlay';
+  el.textContent = symbol;
   display.appendChild(el);
-  setTimeout(function() { el.remove(); }, 900);
-}
-
-function animateFoodBounce() {
-  var sprite = document.getElementById('pet-sprite');
-  sprite.style.transform = 'scale(1.08)';
-  setTimeout(function() { sprite.style.transform = 'scale(1)'; }, 200);
+  setTimeout(() => el.remove(), 750);
 }
 
 function flashMoonOverlay() {
-  var display = document.getElementById('pet-display');
-  var overlay = document.createElement('div');
+  const display = document.getElementById('pet-display');
+  const overlay = document.createElement('div');
   overlay.className = 'moon-overlay';
-  overlay.innerHTML = '<img src="assets/moon.jpg" alt="Moon" style="width:100%;height:100%;object-fit:cover;opacity:0.6;">';
+  overlay.innerHTML = '<img src="assets/moon.jpg" alt="Moon" style="width:100%;height:100%;object-fit:cover;opacity:0.55;">';
   display.appendChild(overlay);
-  setTimeout(function() { overlay.remove(); }, 1400);
+  setTimeout(() => overlay.remove(), 1200);
 }
 
 function openStoryDialog(story, onClose) {
-  var dialog = document.getElementById('story-dialog');
-  var storyText = document.getElementById('story-text');
+  const dialog = document.getElementById('story-dialog');
+  const storyText = document.getElementById('story-text');
   storyText.textContent = story;
   dialog.showModal();
 
-  var closeBtn = document.getElementById('story-close-btn');
+  const closeBtn = document.getElementById('story-close-btn');
   function handleClose() {
     dialog.close();
     closeBtn.removeEventListener('click', handleClose);
@@ -298,97 +316,137 @@ async function ghGraphQL(query, variables) {
 }
 
 async function fetchRecentCommits() {
-  var data = await ghGraphQL(
+  const data = await ghGraphQL(
     'query($login:String!){user(login:$login){contributionsCollection{contributionCalendar{weeks{contributionDays{date contributionCount}}}}}}',
     { login: GITHUB_USERNAME }
   );
-  var allDays = data.user.contributionsCollection.contributionCalendar.weeks
-    .reduce((acc, w) => acc.concat(w.contributionDays), []);
-  var last7 = allDays.slice(-7);
-  var total = last7.reduce((s, d) => s + d.contributionCount, 0);
+  const days = data.user.contributionsCollection.contributionCalendar.weeks
+    .reduce((acc, week) => acc.concat(week.contributionDays), []);
+  const lastSevenDays = days.slice(-7);
+  const total = lastSevenDays.reduce((sum, day) => sum + day.contributionCount, 0);
   return { total };
 }
 
+function sanitizeDescription(text) {
+  if (!text) return 'Repository source and documentation.';
+  return text.replace(/\(Developed with artificial intelligence\)/gi, '').trim();
+}
+
 async function fetchRepos() {
-  var data = await ghGraphQL(
+  const data = await ghGraphQL(
     'query($login:String!){user(login:$login){repositories(first:30,orderBy:{field:UPDATED_AT,direction:DESC},privacy:PUBLIC){nodes{name description url openGraphImageUrl primaryLanguage{name} repositoryTopics(first:5){nodes{topic{name}}}}}}}',
     { login: GITHUB_USERNAME }
   );
-  return data.user.repositories.nodes.map(r => {
-    let folderName = r.name.toLowerCase() === 'jevonzeev' ? 'jevonzeev' : r.name;
-    let fileName = (r.name.toLowerCase() === 'jevonzeev' ? 'jevonzeev' : r.name) + '.jpg';
-    var rawDocCoverPath = 'https://raw.githubusercontent.com/' + GITHUB_USERNAME + '/' + folderName + '/main/doc/' + fileName;
 
-    return {
-      name:          r.name,
-      description:   r.description || '',
-      url:           r.url,
-      image:         rawDocCoverPath,
-      fallbackImage: r.openGraphImageUrl,
-      language:      r.primaryLanguage ? r.primaryLanguage.name : null,
-      topics:        r.repositoryTopics.nodes.map(t => t.topic.name),
-    };
+  const repos = data.user.repositories.nodes
+    .filter((repo) => !HIDDEN_REPOS.includes(repo.name.toLowerCase()))
+    .map((repo) => {
+      const folder = repo.name.toLowerCase() === 'jevonzeev' ? 'jevonzeev' : repo.name;
+      const file = folder + '.jpg';
+      const coverUrl = 'https://raw.githubusercontent.com/' + GITHUB_USERNAME + '/' + folder + '/main/doc/' + file;
+
+      return {
+        name: repo.name,
+        description: sanitizeDescription(repo.description),
+        url: repo.url,
+        image: coverUrl,
+        fallbackImage: repo.openGraphImageUrl,
+        language: repo.primaryLanguage ? repo.primaryLanguage.name : null,
+        topics: repo.repositoryTopics.nodes.map((item) => item.topic.name),
+      };
+    });
+
+  repos.sort((a, b) => {
+    const rankA = PRIORITY_REPOS.indexOf(a.name.toLowerCase());
+    const rankB = PRIORITY_REPOS.indexOf(b.name.toLowerCase());
+    if (rankA === -1 && rankB === -1) return 0;
+    if (rankA === -1) return 1;
+    if (rankB === -1) return -1;
+    return rankA - rankB;
   });
+
+  return repos;
 }
 
 function categorize(repo) {
   if (repo.topics && repo.topics.length > 0) {
-    var primaryTopic = repo.topics[0];
-    return primaryTopic.charAt(0).toUpperCase() + primaryTopic.slice(1).replace(/-/g, ' ');
+    const primary = repo.topics[0];
+    return primary.charAt(0).toUpperCase() + primary.slice(1).replace(/-/g, ' ');
   }
   return repo.language || 'General';
 }
 
 function renderCategoryTabs(repos) {
-  var cats = {};
-  repos.forEach(r => { var c = categorize(r); cats[c] = (cats[c] || 0) + 1; });
+  const counts = {};
+  repos.forEach((repo) => {
+    const cat = categorize(repo);
+    counts[cat] = (counts[cat] || 0) + 1;
+  });
 
-  var tabsContainer = document.getElementById('category-tabs');
-  if(!tabsContainer) return;
+  const tabsContainer = document.getElementById('category-tabs');
+  if (!tabsContainer) return;
   tabsContainer.innerHTML = '';
 
-  var allTab = document.createElement('button');
-  allTab.className   = 'category-tab active';
+  const allTab = document.createElement('button');
+  allTab.className = 'category-tab active';
   allTab.textContent = 'All (' + repos.length + ')';
-  allTab.addEventListener('click', function() {
+  allTab.addEventListener('click', () => {
     setActiveTab(allTab);
-    renderProjects(repos);
+    activeCategory = 'ALL';
+    applyFilters();
   });
   tabsContainer.appendChild(allTab);
 
-  Object.keys(cats).forEach(function(cat) {
-    var tab = document.createElement('button');
-    tab.className   = 'category-tab';
-    tab.textContent = cat + ' (' + cats[cat] + ')';
-    tab.addEventListener('click', function() {
+  Object.keys(counts).forEach((cat) => {
+    const tab = document.createElement('button');
+    tab.className = 'category-tab';
+    tab.textContent = cat + ' (' + counts[cat] + ')';
+    tab.addEventListener('click', () => {
       setActiveTab(tab);
-      renderProjects(repos.filter(r => categorize(r) === cat));
+      activeCategory = cat;
+      applyFilters();
     });
     tabsContainer.appendChild(tab);
   });
 }
 
+function applyFilters() {
+  const input = document.getElementById('repo-search');
+  const query = input ? input.value.toLowerCase().trim() : '';
+
+  const filtered = allLoadedRepos.filter((repo) => {
+    const matchesCategory = activeCategory === 'ALL' || categorize(repo) === activeCategory;
+    const matchesText = !query ||
+      repo.name.toLowerCase().includes(query) ||
+      repo.description.toLowerCase().includes(query) ||
+      (repo.language && repo.language.toLowerCase().includes(query));
+    return matchesCategory && matchesText;
+  });
+
+  renderProjects(filtered);
+}
+
 function renderProjects(repos) {
-  var grid = document.getElementById('projects-grid');
-  if(!grid) return;
+  const grid = document.getElementById('projects-grid');
+  if (!grid) return;
   grid.innerHTML = '';
-  
+
   if (repos.length === 0) {
-    grid.innerHTML = '<div class="empty-state"><p class="empty-state-title">No projects found</p></div>';
+    grid.innerHTML = '<div class="empty-state"><p>No matching projects found.</p></div>';
     return;
   }
 
-  repos.forEach(function(repo) {
-    var card = document.createElement('article');
+  repos.forEach((repo) => {
+    const card = document.createElement('article');
     card.className = 'project-card';
 
     if (repo.image) {
-      var img = document.createElement('img');
+      const img = document.createElement('img');
       img.className = 'project-image';
-      img.src       = repo.image;
-      img.alt       = repo.name + ' cover';
-      img.loading   = 'lazy';
-      img.onerror   = function() {
+      img.src = repo.image;
+      img.alt = repo.name + ' preview';
+      img.loading = 'lazy';
+      img.onerror = function() {
         if (repo.fallbackImage && this.src !== repo.fallbackImage) {
           this.src = repo.fallbackImage;
         } else {
@@ -398,32 +456,37 @@ function renderProjects(repos) {
       card.appendChild(img);
     }
 
-    var content = document.createElement('div');
+    const content = document.createElement('div');
     content.className = 'project-content';
 
-    var title = document.createElement('h3');
-    title.className   = 'project-title';
+    const topMeta = document.createElement('div');
+    topMeta.className = 'project-top-meta';
+
+    const title = document.createElement('h3');
+    title.className = 'project-title';
     title.textContent = repo.name;
-    content.appendChild(title);
+    topMeta.appendChild(title);
 
     if (repo.language) {
-      var langEl = document.createElement('p');
-      langEl.className   = 'project-lang';
-      langEl.textContent = repo.language;
-      content.appendChild(langEl);
+      const lang = document.createElement('span');
+      lang.className = 'project-lang';
+      lang.textContent = repo.language;
+      topMeta.appendChild(lang);
     }
 
-    var desc = document.createElement('p');
-    desc.className   = 'project-description';
-    desc.textContent = repo.description || 'No description.';
+    content.appendChild(topMeta);
+
+    const desc = document.createElement('p');
+    desc.className = 'project-description';
+    desc.textContent = repo.description;
     content.appendChild(desc);
 
-    var link = document.createElement('a');
+    const link = document.createElement('a');
     link.className = 'project-link';
-    link.href      = repo.url;
-    link.target    = '_blank';
-    link.rel       = 'noopener noreferrer';
-    link.innerHTML = 'View Repo &rarr;';
+    link.href = repo.url;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    link.textContent = 'View Repository';
     content.appendChild(link);
 
     card.appendChild(content);
@@ -432,37 +495,107 @@ function renderProjects(repos) {
 }
 
 function setActiveTab(activeEl) {
-  document.querySelectorAll('.category-tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.category-tab').forEach((tab) => tab.classList.remove('active'));
   activeEl.classList.add('active');
+}
+
+function setupMotionEffects() {
+  const progressBar = document.getElementById('scroll-progress');
+  const backToTopBtn = document.getElementById('back-to-top');
+  const avatarFrame = document.getElementById('avatar-frame');
+  const trackedSections = Array.from(document.querySelectorAll('section[id], main[id]'));
+  const navLinks = Array.from(document.querySelectorAll('.nav-link[data-section]'));
+  const revealBlocks = document.querySelectorAll('.reveal-block');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  const updateActiveNav = () => {
+    const viewMid = window.scrollY + window.innerHeight * 0.35;
+    let currentId = null;
+
+    for (const sec of trackedSections) {
+      if (sec.offsetTop <= viewMid) {
+        currentId = sec.id;
+      }
+    }
+
+    navLinks.forEach((link) => {
+      link.classList.toggle('is-active', link.getAttribute('data-section') === currentId);
+    });
+  };
+
+  const updateScrollState = () => {
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    const scrolledRatio = docHeight > 0 ? Math.min(1, Math.max(0, window.scrollY / docHeight)) : 0;
+    if (progressBar) {
+      progressBar.style.width = (scrolledRatio * 100).toFixed(1) + '%';
+    }
+    if (backToTopBtn) {
+      if (window.scrollY > 220) {
+        backToTopBtn.classList.add('visible');
+      } else {
+        backToTopBtn.classList.remove('visible');
+      }
+    }
+    if (avatarFrame && !reducedMotion) {
+      const shift = Math.min(10, window.scrollY * 0.025);
+      avatarFrame.style.setProperty('--avatar-shift', shift.toFixed(1) + 'px');
+    }
+    updateActiveNav();
+  };
+
+  window.addEventListener('scroll', updateScrollState, { passive: true });
+  updateScrollState();
+
+  if ('IntersectionObserver' in window) {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+          }
+        });
+      },
+      { threshold: 0.08 }
+    );
+    revealBlocks.forEach((el) => observer.observe(el));
+  } else {
+    revealBlocks.forEach((el) => el.classList.add('is-visible'));
+  }
 }
 
 async function init() {
   loadState();
   updatePetUI();
+  setupMotionEffects();
+
+  const searchInput = document.getElementById('repo-search');
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilters);
+  }
 
   try {
-    var commitData = await fetchRecentCommits();
+    const commitData = await fetchRecentCommits();
     pet.commits = commitData.total;
-    // Only give initial boost if no storage present
     if (!localStorage.getItem('wj_pet')) {
       pet.energy = Math.min(100, commitData.total * 15);
       if (pet.energy >= 80) pet.form = 'WEREWOLF';
       else if (commitData.total > 0) pet.form = 'HUMAN';
     }
     updatePetUI();
-  } catch(e) {
-    console.error('GitHub fetch error:', e);
+  } catch (err) {
+    console.error('Failed to load commit count:', err);
   }
 
   try {
-    var allRepos = await fetchRepos();
-    renderCategoryTabs(allRepos);
-    renderProjects(allRepos);
-  } catch(e) {
-    console.error('Could not fetch repos:', e);
+    allLoadedRepos = await fetchRepos();
+    renderCategoryTabs(allLoadedRepos);
+    renderProjects(allLoadedRepos);
+  } catch (err) {
+    console.error('Failed to load repositories:', err);
   }
 
-  setInterval(tick, 26 * 1000);
+  setInterval(tick, 26000);
   saveState();
 }
 
