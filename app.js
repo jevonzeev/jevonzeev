@@ -69,20 +69,25 @@ function element(tag, className, text) {
 
 function card(repo) {
   const article = element('article', 'panel card');
-  // The portfolio repo's cover is a personal photo, so it gets none.
-  if (!repo.isPrivate && repo.name.toLowerCase() !== USER) {
+  if (!repo.isPrivate) {
     const img = element('img');
     img.alt = '';
     img.loading = 'lazy';
-    img.onerror = () => img.remove();
-    img.src = `https://raw.githubusercontent.com/${USER}/${repo.name}/main/doc/${repo.name}.jpg`;
+    const base = `https://raw.githubusercontent.com/${USER}/${repo.name}/main/doc/${repo.name}`;
+    const extensions = ['jpg', 'jpeg', 'png'];
+    img.onerror = () => {
+      const next = extensions.shift();
+      if (next) img.src = `${base}.${next}`;
+      else img.remove();
+    };
+    img.onerror(); // loads the first extension
     article.appendChild(img);
   }
   const body = element('div', 'card-body');
   const title = element('h3', '', repo.name);
   title.dir = 'ltr';
   body.appendChild(title);
-  if (repo.language) body.appendChild(element('span', 'lang-tag', repo.language));
+  if (repo.language) body.appendChild(element('bdi', 'lang-tag', repo.language));
   const text = element('p', '', description(repo));
   text.dir = 'auto';
   body.appendChild(text);
@@ -101,7 +106,8 @@ function renderProjects() {
   tabs.replaceChildren();
   const languages = [...new Set(all.map((repo) => repo.language).filter(Boolean))].sort();
   [null, ...languages].forEach((name) => {
-    const tab = element('button', 'tab', name || t('all'));
+    const tab = element('button', 'tab');
+    tab.append(element('bdi', '', name || t('all')));
     tab.type = 'button';
     tab.setAttribute('aria-pressed', String(activeLang === name));
     tab.onclick = () => {
