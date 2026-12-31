@@ -2,7 +2,7 @@ const USER = 'jevonzeev';
 const PROXY_URL = 'https://wolfofjah.gilazeev444.workers.dev';
 const HIDDEN_REPOS = ['first-contributions'];
 const PRIORITY = ['floccusbackupguard', 'lafvin4drobotarm', 'voteideaboard', 'jevonzeev'];
-const PRIVATE_ENTRIES = [{ name: 'tech-jcorp', url: 'https://tech-jcorp.org/', isPrivate: true }];
+const PRIVATE_ENTRIES = [{ name: 'tech-jcorp', url: 'https://tech-jcorp.org/', isPrivate: true, image: 'assets/tech-jcorp.jpeg' }];
 
 const $ = (id) => document.getElementById(id);
 
@@ -69,7 +69,12 @@ function element(tag, className, text) {
 
 function card(repo) {
   const article = element('article', 'panel card');
-  if (!repo.isPrivate) {
+  if (repo.image) {
+    const img = element('img');
+    img.alt = '';
+    img.src = repo.image;
+    article.appendChild(img);
+  } else if (!repo.isPrivate) {
     const img = element('img');
     img.alt = '';
     img.loading = 'lazy';
